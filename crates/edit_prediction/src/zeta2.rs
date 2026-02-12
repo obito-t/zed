@@ -13,7 +13,9 @@ use release_channel::AppVersion;
 
 use std::env;
 use std::{path::Path, sync::Arc, time::Instant};
-use zeta_prompt::{CURSOR_MARKER, ZetaFormat, clean_zeta2_model_output};
+use zeta_prompt::{
+    CURSOR_MARKER, ZetaFormat, clean_zeta2_model_output, editable_region_contains_special_tokens,
+};
 use zeta_prompt::{format_zeta_prompt, get_prefill};
 
 pub const MAX_CONTEXT_TOKENS: usize = 350;
@@ -73,6 +75,10 @@ pub fn request_prediction_with_zeta2(
                 cursor_offset,
                 zeta_version,
             );
+
+            if editable_region_contains_special_tokens(&prompt_input, zeta_version) {
+                return Ok((None, None));
+            }
 
             if let Some(debug_tx) = &debug_tx {
                 let prompt = format_zeta_prompt(&prompt_input, zeta_version);
